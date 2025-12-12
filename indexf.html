@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandraffx Precision</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Utility class to hide content */
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- FOV Circle Styles --- */
+        #fov-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Center the circle */
+            border: 2px solid #ff3333;
+            border-radius: 50%;
+            pointer-events: none; /* Allows clicks to pass through */
+            z-index: 99; /* Always on top */
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.8);
+            transition: opacity 0.2s ease-in-out;
+            opacity: 0; /* Hidden by default */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="rain-container">
+        <i style="--speed: 10; --pos: 10;"></i>
+        <i style="--speed: 15; --pos: 30;"></i>
+        <i style="--speed: 8; --pos: 60;"></i>
+        <i style="--speed: 12; --pos: 85;"></i>
+        <i style="--speed: 18; --pos: 20;"></i>
+        <i style="--speed: 9; --pos: 50;"></i>
+        <i style="--speed: 24; --pos: 90;"></i>
+        <i style="--speed: 13; --pos: 5;"></i>
+        <i style="--speed: 11; --pos: 40;"></i>
+        <i style="--speed: 20; --pos: 75;"></i>
+    </div>
+
+    <div id="fov-circle"></div>
+
+    <div class="card">
+        
+        <div class="sidebar">
+            <button class="nav-btn active" id="btn-precision" onclick="openTab('precision')">
+                <i class="fa-solid fa-crosshairs"></i>
+                <span>Precision</span>
+            </button>
+            
+            <button class="nav-btn" id="btn-perform" onclick="openTab('perform')">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>perfom</span>
+            </button>
+            
+            <button class="nav-btn" id="btn-info" onclick="openTab('info')">
+                <i class="fa-solid fa-info-circle"></i>
+                <span>Info</span>
+            </button>
+        </div>
+
+        <div class="main-content">
+            <h1 class="title">Mandraffx Precision</h1>
+
+            <div id="tab-precision" class="options-container">
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Ativar precision
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        NoRecoil
+                    </label>
+                </div>
+
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Aumentar precisão
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Ignorar derrubados
+                    </label>
+                </div>
+
+                <div class="control-box">
+                    <div class="slider-label">fov: [ <span id="fovValue" style="color: #ff3333">0</span> ]</div>
+                    <input type="range" min="0" max="360" value="0" class="slider" id="fovSlider">
+                </div>
+
+                <div class="control-box dropdown-box">
+                    <select class="dropdown">
+                        <option>Cabeça</option>
+                        <option>Tronco</option>
+                        <option>Pés</option>
+                    </select>
+                </div>
+
+                <button class="inject-btn" id="injectBtn">INJETAR</button>
+            </div>
+
+            <div id="tab-perform" class="options-container hidden">
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        120 FPS
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        144 HZ
+                    </label>
+                </div>
+
+                <div class="grid-row">
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Otimização
+                    </label>
+
+                    <label class="custom-checkbox">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Remover lag
+                    </label>
+                </div>
+            </div>
+            
+            <div id="tab-info" class="options-container hidden">
+                </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Element Selectors ---
+        const slider = document.getElementById('fovSlider');
+        const output = document.getElementById('fovValue');
+        const fovCircle = document.getElementById('fov-circle');
+        const injectButton = document.getElementById('injectBtn');
+
+        // --- 1. FOV Slider & Circle Logic ---
+        function updateFovCircle() {
+            const fovValue = parseInt(slider.value);
+            output.innerHTML = fovValue;
+            
+            // Map the 0-360 range to a visible pixel size (e.g., 50px to 500px)
+            // A simple linear scale: size = 50px + (value / max_value) * (max_size - min_size)
+            const minSize = 50;
+            const maxSize = 500;
+            const size = minSize + (fovValue / 360) * (maxSize - minSize);
+            
+            fovCircle.style.width = `${size}px`;
+            fovCircle.style.height = `${size}px`;
+        }
+
+        if(slider && output && fovCircle) {
+            // Initial update
+            updateFovCircle(); 
+
+            // Update value and size when sliding
+            slider.addEventListener('input', updateFovCircle);
+            
+            // Show circle when the user starts interacting with the slider
+            slider.addEventListener('mousedown', () => fovCircle.style.opacity = '1');
+            slider.addEventListener('touchstart', () => fovCircle.style.opacity = '1');
+            
+            // Hide circle when the user stops interacting with the slider
+            slider.addEventListener('mouseup', () => fovCircle.style.opacity = '0');
+            slider.addEventListener('touchend', () => fovCircle.style.opacity = '0');
+        }
+        
+        // --- 2. Tab Switching Logic ---
+        function openTab(tabName) {
+            // Hide all tab contents
+            document.getElementById('tab-precision').classList.add('hidden');
+            document.getElementById('tab-perform').classList.add('hidden');
+            document.getElementById('tab-info').classList.add('hidden');
+
+            // Remove 'active' class from all buttons
+            document.getElementById('btn-precision').classList.remove('active');
+            document.getElementById('btn-perform').classList.remove('active');
+            document.getElementById('btn-info').classList.remove('active');
+            
+            // Show the selected tab and activate the button
+            const tabId = `tab-${tabName}`;
+            const btnId = `btn-${tabName}`;
+            
+            if(document.getElementById(tabId)) {
+                document.getElementById(tabId).classList.remove('hidden');
+            }
+            if(document.getElementById(btnId)) {
+                document.getElementById(btnId).classList.add('active');
+            }
+        }
+        
+        // --- 3. Inject Button Logic ---
+        if (injectButton) {
+            injectButton.addEventListener('click', function() {
+                // IMPORTANT: This call will attempt to open the 'Free Fire' app on your device.
+                try {
+                    // Check if the current context supports device_controls.
+                    if (typeof open_app === 'function') {
+                        open_app({ app_name: 'Free Fire' });
+                        alert('Tentando abrir Free Fire...');
+                    } else {
+                        alert('injetado com sucesso (Funcionalidade de abrir app indisponível neste ambiente)');
+                    }
+                } catch (e) {
+                    alert('Erro ao tentar abrir Free Fire. Verifique se o aplicativo está instalado.');
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
